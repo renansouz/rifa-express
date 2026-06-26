@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rifa Express — Real-time Raffle Management and Digital Drawing System
 
-## Getting Started
+<img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" /> <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" /> <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" /> <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" /> <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" />
 
-First, run the development server:
+## Introduction
+Live event raffle coordination often suffers from manual entry errors, double-booked numbers, and lack of transparency during the drawing process. This system automates inventory tracking via a visual number grid, validates consecutive range purchases to prevent overlaps, and utilizes the Web Crypto API for non-deterministic random number generation. It provides a localized dashboard for organizers to manage high-volume sales on mobile and tablet devices with real-time database synchronization.
 
+## Technical Overview
+The system is built on **Next.js 14** using the **App Router** architecture for optimized client-side performance during live events. The state management is handled through custom **React Hooks**, interfacing directly with a **Supabase (PostgreSQL)** backend to ensure real-time data persistence and transaction integrity.
+
+Key technical implementations include:
+*   **Validation Logic:** Range-based availability checks implemented prior to SQL insertion to prevent race conditions or duplicate number assignments.
+*   **Drawing Algorithm:** Unbiased winner selection utilizing `window.crypto.getRandomValues()` to generate cryptographically secure random indices from the pool of sold tickets.
+*   **Data Persistence:** Relational schema designed for atomic operations, ensuring that bulk ticket sales (ranges) are either fully committed or rolled back on failure.
+*   **UI Architecture:** High-density CSS Grid visualization optimized for low-latency interactions on mobile and tablet touchscreens, using **Tailwind CSS** for minimal runtime overhead.
+*   **Audit Trail:** Automated logging of draw timestamps and winner metadata to the `sorteios` table for post-event verification.
+
+
+## User Instructions
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/youruser/raffle-pro.git
+   cd raffle-pro
+   ```
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Configure environment variables:**
+   Create a `.env.local` file in the root directory:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   ```
+4. **Database Schema:**
+   Run the SQL provided in the `supabase/schema.sql` file within your Supabase SQL Editor to initialize the `vendas`, `sorteios`, and `configuracao` tables.
+5. **Start the application:**
+   ```bash
+   npm run dev
+   ```
+
+## Developer Instructions
+### Local Build
+To generate a production build locally:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
 ```
+### Contributing
+- **Branching:** Use `feature/` for new functionality and `fix/` for bug resolution.
+- **Standards:** Ensure all TypeScript interfaces are updated in `lib/types.ts`. Run `npm run lint` before committing.
+- **PRs:** Maintain single-responsibility commits. Document any changes to the database schema in the PR description.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known Issues
+- **Concurrency:** No row-level locking implemented; concurrent sales of the same number in the exact same millisecond may require a manual "Undo" if race conditions occur.
+- **Authentication:** Public access by design. Secure the deployment via Vercel environment restrictions or VPN if remote access is not required.
